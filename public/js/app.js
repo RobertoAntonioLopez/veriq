@@ -176,7 +176,7 @@ async function handleAction(action, id) {
 document.addEventListener('click', async (event) => {
   if (event.target.closest('.skip-link')) {
     event.preventDefault();
-    document.querySelector('.workspace').hidden ? document.querySelector('#auth').focus() : document.querySelector('#main').focus();
+    document.querySelector(workspace.hidden ? '#auth' : '#main').focus();
     return;
   }
   const target = event.target.closest('[data-action]');

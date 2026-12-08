@@ -678,7 +678,6 @@ dd {
     font-size: 12px;
   }
 
-  .workspace-name,
   .sidebar-note,
   .nav-heading {
     display: none;
@@ -814,4 +813,10 @@ dd {
 
 .auth-card input {
   margin-top: 4px;
+}
+
+@media (max-width: 420px) {
+  .topbar-description {
+    display: none;
+  }
 }
