@@ -102,7 +102,7 @@ La paginación usa offset por simplicidad. No hay control de conflictos entre ed
 
 ## Autenticación
 
-El registro exige un código de invitación, normaliza el correo y delega la unicidad a PostgreSQL. El hash PBKDF2-HMAC-SHA-256 usa 600 000 iteraciones y una sal aleatoria por contraseña. El inicio de sesión verifica el hash y usa el mismo cálculo para correos desconocidos. Las consultas de usuarios son parametrizadas.
+El registro exige un código de invitación, normaliza el correo y delega la unicidad a PostgreSQL. El hash scrypt usa parámetros N=16 384, r=8 y p=5 y una sal aleatoria por contraseña. El inicio de sesión verifica el hash y usa el mismo cálculo para correos desconocidos. Las consultas de usuarios son parametrizadas.
 
 `jose` firma y verifica JWT HS256 con un secreto de 256 bits. El middleware valida algoritmo, emisor, audiencia, sujeto y vencimiento. El navegador conserva el JWT de una hora en una cookie `HttpOnly`, `SameSite=Strict`, y en Workers también `Secure` y prefijo `__Host-`. Las escrituras requieren un encabezado de aplicación para bloquear envíos cruzados mediante formularios. La aplicación no habilita CORS.
 

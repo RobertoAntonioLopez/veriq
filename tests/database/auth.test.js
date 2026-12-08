@@ -5,7 +5,7 @@ import { dbTest, fixture } from '../helpers/database.js';
 dbTest('registration, login, session and logout work with real PostgreSQL', async (t) => {
   const { pool, rawRequest, credentials, session, create } = await fixture(t);
   const { rows: [user] } = await pool.query('SELECT id, email, password_hash FROM users');
-  assert.match(user.password_hash, /^pbkdf2-sha256\$600000\$[0-9a-f]{32}\$[0-9a-f]{64}$/);
+  assert.match(user.password_hash, /^scrypt\$16384\$8\$5\$[0-9a-f]{32}\$[0-9a-f]{64}$/);
   assert.equal((await rawRequest('/auth/register', 'POST', { ...credentials, inviteCode: 'wrong' })).status, 403);
   assert.equal((await rawRequest('/auth/register', 'POST', { ...credentials, email: 'QA@example.com' })).status, 409);
 

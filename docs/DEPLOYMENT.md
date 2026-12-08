@@ -37,3 +37,5 @@ Después de publicar, comprueba la página inicial, salud y disponibilidad. Veri
 ## Alcance de la demo
 
 Usa una base exclusiva con datos ficticios. Todas las cuentas autorizadas comparten permisos de lectura y escritura. Workers aplica un límite aproximado de 10 solicitudes de registro o inicio de sesión por IP por minuto en cada ubicación. El servidor Express local no aplica ese límite.
+
+La configuración desactiva las URLs públicas de versiones para que los visitantes entren por el dominio de la demo con la versión activa.
