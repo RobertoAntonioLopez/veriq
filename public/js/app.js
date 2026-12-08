@@ -176,7 +176,7 @@ async function handleAction(action, id) {
 document.addEventListener('click', async (event) => {
   if (event.target.closest('.skip-link')) {
     event.preventDefault();
-    document.querySelector('#main').focus();
+    document.querySelector(workspace.hidden ? '#auth' : '#main').focus();
     return;
   }
   const target = event.target.closest('[data-action]');
@@ -250,5 +250,103 @@ document.addEventListener('change', (event) => {
 dialog.addEventListener('cancel', (event) => {
   if (dialog.querySelector('fieldset:disabled')) event.preventDefault();
 });
-window.addEventListener('hashchange', navigate);
-navigate();
+const workspace = document.querySelector('.workspace');
+const auth = document.querySelector('#auth');
+const authForm = document.querySelector('#auth-form');
+const authFields = authForm.querySelector('fieldset');
+const authError = document.querySelector('#auth-error');
+const authSwitch = document.querySelector('#auth-switch');
+const logout = document.querySelector('#logout');
+let registering = false;
+
+function setAuthError(message = '') {
+  authError.textContent = message;
+  authError.hidden = !message;
+}
+
+function showAuth(message) {
+  state.revision++;
+  workspace.hidden = true;
+  logout.hidden = true;
+  notification.hidden = true;
+  content.replaceChildren();
+  dialog.close();
+  dialogContent.replaceChildren();
+  auth.hidden = false;
+  authFields.disabled = false;
+  auth.setAttribute('aria-busy', 'false');
+  document.title = 'Acceso · VeriQ';
+  setAuthError(message);
+}
+
+function showWorkspace() {
+  auth.hidden = true;
+  workspace.hidden = false;
+  logout.hidden = false;
+  navigate();
+}
+
+authSwitch.addEventListener('click', () => {
+  registering = !registering;
+  const inviteField = document.querySelector('#invite-field');
+  const invite = authForm.elements.inviteCode;
+  inviteField.hidden = !registering;
+  invite.disabled = !registering;
+  invite.required = registering;
+  authForm.elements.password.autocomplete = registering ? 'new-password' : 'current-password';
+  authForm.elements.password.value = '';
+  document.querySelector('#auth-title').textContent = registering ? 'Crea una cuenta' : 'Inicia sesión';
+  authForm.querySelector('[type="submit"]').textContent = registering ? 'Crear cuenta' : 'Iniciar sesión';
+  authSwitch.textContent = registering ? 'Ya tengo cuenta' : 'Crear cuenta';
+  setAuthError();
+});
+
+authForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const body = Object.fromEntries(new FormData(authForm));
+  authFields.disabled = true;
+  setAuthError();
+  try {
+    await api(registering ? '/auth/register' : '/auth/login', { method: 'POST', body });
+    authForm.reset();
+    if (registering) {
+      authFields.disabled = false;
+      authSwitch.click();
+    }
+    showWorkspace();
+    document.querySelector('#main').focus();
+  } catch (error) {
+    setAuthError(error.message);
+  } finally {
+    authFields.disabled = false;
+  }
+});
+
+logout.addEventListener('click', async () => {
+  logout.disabled = true;
+  try {
+    await api('/auth/logout', { method: 'POST' });
+    showAuth();
+    authForm.elements.email.focus();
+  } catch (error) {
+    notify(error.message, true);
+  } finally {
+    logout.disabled = false;
+  }
+});
+
+window.addEventListener('hashchange', () => {
+  if (!workspace.hidden) navigate();
+});
+window.addEventListener('veriq:session-ended', () => {
+  if (workspace.hidden) return;
+  showAuth('Tu sesión terminó. Vuelve a iniciar sesión.');
+  authForm.elements.email.focus();
+});
+
+try {
+  await api('/auth/me');
+  showWorkspace();
+} catch (error) {
+  showAuth(error.cause === 'AUTH_REQUIRED' ? '' : error.message);
+}

@@ -678,7 +678,6 @@ dd {
     font-size: 12px;
   }
 
-  .workspace-name,
   .sidebar-note,
   .nav-heading {
     display: none;
@@ -784,5 +783,40 @@ dd {
 @media (prefers-reduced-motion: reduce) {
   * {
     scroll-behavior: auto !important;
+  }
+}
+[hidden] {
+  display: none !important;
+}
+
+.auth-card {
+  width: min(100% - 32px, 440px);
+  margin: clamp(24px, 9vh, 100px) auto;
+  padding: clamp(20px, 5vw, 32px);
+}
+
+.auth-card h1 {
+  margin: 0;
+}
+
+.auth-card fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-card label,
+.auth-card input {
+  display: block;
+  width: 100%;
+}
+
+.auth-card input {
+  margin-top: 4px;
+}
+
+@media (max-width: 420px) {
+  .topbar-description {
+    display: none;
   }
 }

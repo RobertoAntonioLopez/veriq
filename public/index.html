@@ -13,9 +13,23 @@
   <header class="topbar">
     <a class="wordmark" href="#dashboard" aria-label="VeriQ, inicio">VeriQ</a>
     <span class="topbar-description">Gestión de calidad</span>
-    <span class="workspace-name">Espacio de trabajo</span>
+    <button id="logout" class="workspace-name" type="button" hidden>Cerrar sesión</button>
   </header>
-  <div class="workspace">
+  <main id="auth" class="auth-card panel" tabindex="-1" aria-busy="true">
+    <h1 id="auth-title">Inicia sesión</h1>
+    <p class="muted">Accede al espacio de trabajo compartido de VeriQ.</p>
+    <p id="auth-error" class="form-error" role="alert" hidden></p>
+    <form id="auth-form">
+      <fieldset disabled>
+        <label>Correo electrónico <input type="email" name="email" autocomplete="username" maxlength="254" required></label>
+        <label>Contraseña <input type="password" name="password" autocomplete="current-password" minlength="12" maxlength="256" required></label>
+        <label id="invite-field" hidden>Código de invitación <input type="password" name="inviteCode" autocomplete="off" maxlength="128" disabled></label>
+        <button class="primary" type="submit">Iniciar sesión</button>
+        <button id="auth-switch" type="button">Crear cuenta</button>
+      </fieldset>
+    </form>
+  </main>
+  <div class="workspace" hidden>
     <aside class="sidebar">
       <p class="nav-heading">PROYECTO</p>
       <nav aria-label="Navegación principal">

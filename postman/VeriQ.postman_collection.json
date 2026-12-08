@@ -46,6 +46,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "X-VeriQ-Request",
+            "value": "1"
           }
         ],
         "url": "{{baseUrl}}/api/test-cases",
@@ -120,6 +124,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "X-VeriQ-Request",
+            "value": "1"
           }
         ],
         "url": "{{baseUrl}}/api/test-cases/{{caseId}}",
@@ -183,6 +191,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "X-VeriQ-Request",
+            "value": "1"
           }
         ],
         "url": "{{baseUrl}}/api/test-cases",
@@ -217,6 +229,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "X-VeriQ-Request",
+            "value": "1"
           }
         ],
         "url": "{{baseUrl}}/api/test-cases",
@@ -257,7 +273,12 @@
       "name": "08 — Borrar duplicado de verificación",
       "request": {
         "method": "DELETE",
-        "header": [],
+        "header": [
+          {
+            "key": "X-VeriQ-Request",
+            "value": "1"
+          }
+        ],
         "url": "{{baseUrl}}/api/test-cases/{{duplicateId}}"
       },
       "event": [
@@ -285,7 +306,12 @@
       "name": "09 — Borrar caso de verificación",
       "request": {
         "method": "DELETE",
-        "header": [],
+        "header": [
+          {
+            "key": "X-VeriQ-Request",
+            "value": "1"
+          }
+        ],
         "url": "{{baseUrl}}/api/test-cases/{{caseId}}"
       },
       "event": [

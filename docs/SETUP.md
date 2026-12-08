@@ -84,4 +84,6 @@ El segundo comando carga ambas URLs y permite ejecutar la suite completa. Las pr
 | Pruebas de BD omitidas | Configurar `TEST_DATABASE_URL` y usar el comando que carga `.env`. |
 | Tablas ya existentes al inicializar | Usar la instalación existente o crear otra base vacía; no volver a aplicar el esquema como una migración. |
 
-La escucha está limitada a `127.0.0.1`. No hay un despliegue público ni autenticación implementada.
+El servidor local escucha en `127.0.0.1`. Para iniciar sesión configura `JWT_SECRET` y `REGISTRATION_CODE` en `.env` con valores independientes generados mediante `openssl rand -hex 32`. Abre VeriQ, selecciona **Crear cuenta** e introduce el código. Deja el código vacío para cerrar el registro y mantener disponibles las cuentas existentes.
+
+Si actualizas una base existente, aplica `database/migrations/001_create_users.sql` con `psql -v ON_ERROR_STOP=1 -f` apuntando a la base de desarrollo. La migración puede repetirse y solo agrega la tabla de usuarios.

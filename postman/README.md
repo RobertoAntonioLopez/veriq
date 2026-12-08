@@ -4,7 +4,7 @@
 
 ## Configuración
 
-Importar la colección y establecer `baseUrl` con la URL de una instancia local de verificación, por defecto `http://127.0.0.1:3000`. No incluye credenciales. La instancia necesita el esquema PostgreSQL inicializado.
+Importar la colección y establecer `baseUrl` con la URL de una instancia local de verificación, por defecto `http://127.0.0.1:3000`. No incluye credenciales. La instancia necesita el esquema PostgreSQL inicializado y una cuenta local. Antes de ejecutar el CRUD, envía `POST {{baseUrl}}/api/auth/login` con JSON que contenga `email` y `password`, y el encabezado `X-VeriQ-Request: 1`. Habilita el almacén de cookies de Postman para que las solicitudes reutilicen la sesión.
 
 ## Secuencia
 

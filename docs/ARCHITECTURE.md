@@ -98,4 +98,12 @@ El contrato completo está en [API.md](API.md).
 
 Se utiliza JavaScript con ES Modules y `pg`, sin ORM ni framework de frontend. El SQL explícito permite revisar las restricciones y la persistencia junto a sus pruebas. El esquema inicial es transaccional, pero todavía no existe un sistema de migraciones versionadas.
 
-La paginación usa offset por simplicidad. No hay control de conflictos entre ediciones concurrentes. El servidor escucha en localhost y no incorpora autenticación. Estas decisiones delimitan una aplicación local, no un servicio listo para acceso público.
+La paginación usa offset por simplicidad. No hay control de conflictos entre ediciones concurrentes. El servidor local escucha en localhost. En Workers, los recursos estáticos son públicos y la API protegida requiere una sesión.
+
+## Autenticación
+
+El registro exige un código de invitación, normaliza el correo y delega la unicidad a PostgreSQL. El hash PBKDF2-HMAC-SHA-256 usa 600 000 iteraciones y una sal aleatoria por contraseña. El inicio de sesión verifica el hash y usa el mismo cálculo para correos desconocidos. Las consultas de usuarios son parametrizadas.
+
+`jose` firma y verifica JWT HS256 con un secreto de 256 bits. El middleware valida algoritmo, emisor, audiencia, sujeto y vencimiento. El navegador conserva el JWT de una hora en una cookie `HttpOnly`, `SameSite=Strict`, y en Workers también `Secure` y prefijo `__Host-`. Las escrituras requieren un encabezado de aplicación para bloquear envíos cruzados mediante formularios. La aplicación no habilita CORS.
+
+El cierre de sesión elimina la cookie. Una copia del JWT sigue siendo válida hasta que expire o se rote el secreto. El MVP comparte los registros de QA entre usuarios autenticados y no modela roles ni propiedad por registro.

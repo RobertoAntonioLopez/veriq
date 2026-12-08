@@ -2,6 +2,21 @@
 
 Base local: http://127.0.0.1:3000/api. JSON con Content-Type: application/json.
 
+## Autenticación
+
+Dashboard, casos, ejecuciones y bugs requieren la cookie emitida por el servidor. Todas las escrituras autenticadas y los POST de autenticación requieren el encabezado `X-VeriQ-Request: 1`. Conserva las cookies entre solicitudes. Salud, disponibilidad y los archivos de la interfaz son públicos.
+
+| Método | Ruta | Entrada y respuesta |
+| --- | --- | --- |
+| POST | /auth/register | `email`, `password`, `inviteCode`. Devuelve 201 y `{data: {id, email}}` con cookie. |
+| POST | /auth/login | `email`, `password`. Devuelve 200 y `{data: {id, email}}` con cookie. |
+| GET | /auth/me | Devuelve 200 y `{data: {id, email}}`. |
+| POST | /auth/logout | Devuelve 204 y elimina la cookie. |
+
+El servidor normaliza el correo y acepta contraseñas de al menos 12 caracteres con un máximo de 256 bytes. Una sesión ausente, inválida o vencida devuelve 401. Las credenciales incorrectas devuelven 401 con un mensaje genérico. Una invitación inválida, un registro cerrado o un encabezado ausente devuelven 403. Un correo ya registrado devuelve 409. En Workers, el límite de intentos puede devolver 429. Sin secreto de firma válido las rutas privadas devuelven 503.
+
+## Casos de prueba y disponibilidad
+
 | Método | Ruta | Respuesta |
 | --- | --- | --- |
 | GET | /health | 200: proceso vivo |
@@ -39,7 +54,7 @@ Errores con forma {"error":{"code":"…","message":"…"}}:
 - 503 DATABASE_UNAVAILABLE: BD sin configurar (o no disponible en /ready).
 - 500 INTERNAL_ERROR: fallo inesperado, incluyendo errores del repositorio; detalles solo en logs.
 
-/ready verifica SELECT 1, no la versión del esquema. Aplicar schema.sql antes de usar el CRUD. La interfaz web se sirve en la raíz /.
+/ready verifica SELECT 1, no la versión del esquema. Aplica `database/schema.sql` en una base nueva o la migración de usuarios en una base existente. La interfaz web se sirve en la raíz /.
 
 ## Ejecuciones
 

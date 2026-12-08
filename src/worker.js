@@ -22,6 +22,16 @@ const database = {
   },
 };
 
-const app = createApp({ database, serveStatic: false });
+const app = createApp({
+  database, serveStatic: false,
+  auth: {
+    secret: env.JWT_SECRET,
+    inviteCode: env.REGISTRATION_CODE,
+    async allowAttempt(req) {
+      const { success } = await env.AUTH_RATE_LIMITER.limit({ key: req.get('CF-Connecting-IP') ?? 'unknown' });
+      return success;
+    },
+  },
+});
 app.listen(3000);
 export default httpServerHandler({ port: 3000 });
