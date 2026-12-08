@@ -4,6 +4,7 @@ import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
+import { auth } from './session.js';
 import { createApp } from '../../src/app.js';
 
 const connectionString = process.env.TEST_DATABASE_URL;
@@ -41,24 +42,36 @@ export async function fixture(t, resource = 'test-cases') {
   pool = new pg.Pool({ connectionString, options: `-c search_path=${schema}`, connectionTimeoutMillis: 2000 });
   await pool.query(await readFile(new URL('../../database/schema.sql', import.meta.url), 'utf8'));
   const errors = [];
-  server = createApp({ database: pool, logger: { error(error) { errors.push(error); } } }).listen(0, '127.0.0.1');
+  server = createApp({ database: pool, auth, logger: { error(error) { errors.push(error); } } }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   const baseUrl = `http://127.0.0.1:${server.address().port}/api/${resource}`;
-  async function request(path = '', method = 'GET', body) {
-    return fetch(`${baseUrl}${path}`, {
+  const apiUrl = baseUrl.replace(/\/[^/]+$/, '');
+  async function rawRequest(path, method = 'GET', body, cookie) {
+    return fetch(`${apiUrl}${path}`, {
       method,
-      headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+      headers: {
+        'X-VeriQ-Request': '1',
+        ...(cookie ? { Cookie: cookie } : {}),
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   }
+  const credentials = { email: 'qa@example.com', password: 'test-only password', inviteCode: auth.inviteCode };
+  const registered = await rawRequest('/auth/register', 'POST', credentials);
+  assert.equal(registered.status, 201);
+  const session = registered.headers.getSetCookie()[0].split(';')[0];
+  async function request(path = '', method = 'GET', body) {
+    return rawRequest(`/${resource}${path}`, method, body, session);
+  }
   async function create(body = payload) {
-    const response = await fetch(`${baseUrl.replace(/\/[^/]+$/, '')}/test-cases`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const response = await rawRequest('/test-cases', 'POST', body, session);
     assert.equal(response.status, 201);
     const { data } = await response.json();
     assert.equal(response.headers.get('location'), `/api/test-cases/${data.id}`);
     return data;
   }
-  return { pool, request, create, errors };
+  return { pool, request, create, errors, rawRequest, credentials, session };
 }
 
 export const dbTest = (name, fn) => test(name, { skip: !connectionString && 'Set TEST_DATABASE_URL to run real PostgreSQL tests' }, fn);

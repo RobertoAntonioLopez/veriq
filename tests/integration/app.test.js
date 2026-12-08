@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
+import { auth, signedCookie } from '../helpers/session.js';
 import { createApp } from '../../src/app.js';
 
-async function startApp(t, database) {
-  const app = createApp({ database, logger: { error() {} } });
+async function startApp(t, database, config = auth) {
+  const app = createApp({ database, auth: config, logger: { error() {} } });
   const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => new Promise((resolve, reject) => {
@@ -74,14 +75,14 @@ test('oversized JSON returns 413', async (t) => {
 
 test('case endpoints return 503 without database configuration', async (t) => {
   const url = await startApp(t);
-  const response = await fetch(`${url}/api/test-cases`);
+  const response = await fetch(`${url}/api/test-cases`, { headers: { Cookie: await signedCookie() } });
   assert.equal(response.status, 503);
   assert.equal((await response.json()).error.code, 'DATABASE_UNAVAILABLE');
 });
 
 test('unexpected repository failures return a generic 500', async (t) => {
   const url = await startApp(t, { async query() { throw new Error('secret SQL details'); } });
-  const response = await fetch(`${url}/api/test-cases`);
+  const response = await fetch(`${url}/api/test-cases`, { headers: { Cookie: await signedCookie() } });
   assert.equal(response.status, 500);
   assert.deepEqual(await response.json(), { error: {
     code: 'INTERNAL_ERROR', message: 'Ocurrió un error inesperado.',
@@ -101,4 +102,36 @@ test('web interface and assets are served without exposing project files', async
   for (const path of ['/.env', '/package.json', '/database/schema.sql', '/src/app.js']) {
     assert.equal((await fetch(url + path)).status, 404, path);
   }
+});
+
+test('all workspace resources reject anonymous reads and writes before querying PostgreSQL', async (t) => {
+  const url = await startApp(t, { async query() { assert.fail('Unexpected database query'); } });
+  for (const resource of ['dashboard', 'test-cases', 'test-runs', 'bugs']) {
+    for (const method of ['GET', 'POST', 'PATCH', 'DELETE']) {
+      const response = await fetch(`${url}/api/${resource}`, { method });
+      assert.equal(response.status, 401, `${method} ${resource}`);
+      assert.equal(response.headers.get('cache-control'), 'no-store');
+    }
+  }
+});
+
+test('expired and incorrectly signed JWTs are rejected', async (t) => {
+  const url = await startApp(t, { async query() { assert.fail('Unexpected database query'); } });
+  for (const cookie of [await signedCookie({ expired: true }), await signedCookie({ secret: 'a'.repeat(64) })]) {
+    assert.equal((await fetch(`${url}/api/dashboard`, { headers: { Cookie: cookie } })).status, 401);
+  }
+});
+
+test('writes require the same-origin request header even with a valid cookie', async (t) => {
+  const url = await startApp(t);
+  const response = await fetch(`${url}/api/test-cases/1`, {
+    method: 'DELETE', headers: { Cookie: await signedCookie() },
+  });
+  assert.equal(response.status, 403);
+});
+
+test('private routes fail closed when the signing secret is missing', async (t) => {
+  const url = await startApp(t, null, {});
+  assert.equal((await fetch(`${url}/api/dashboard`)).status, 503);
+  assert.equal((await fetch(`${url}/api/health`)).status, 200);
 });
