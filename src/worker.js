@@ -22,6 +22,9 @@ const database = {
   },
 };
 
-const app = createApp({ database, serveStatic: false });
+const app = createApp({
+  database, serveStatic: false,
+  auth: { secret: env.JWT_SECRET, inviteCode: env.REGISTRATION_CODE, secure: true },
+});
 app.listen(3000);
 export default httpServerHandler({ port: 3000 });

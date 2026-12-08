@@ -7,7 +7,10 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 }
 const database = createDatabase(process.env.DATABASE_URL);
 database?.on('error', (error) => console.error('PostgreSQL pool error:', error));
-const app = createApp({ database });
+const app = createApp({
+  database,
+  auth: { secret: process.env.JWT_SECRET, inviteCode: process.env.REGISTRATION_CODE, secure: false },
+});
 const server = app.listen(port, '127.0.0.1', () => {
   console.log(`VeriQ: http://127.0.0.1:${port}`);
 });
