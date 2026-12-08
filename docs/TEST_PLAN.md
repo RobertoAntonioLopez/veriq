@@ -16,7 +16,7 @@ Verificar que VeriQ conserva los datos de QA, mantiene la trazabilidad entre cas
 | Formularios difíciles de recuperar tras un error | Media | Error visible y conservación del contenido introducido. |
 | Interfaz inutilizable en móvil | Media | Inspección visual y desplazamiento de tablas. |
 
-No se incluyen pruebas de carga, despliegue público, autenticación ni concurrencia avanzada. La aplicación no implementa esos flujos en el MVP.
+La autenticación se cubre con pruebas HTTP y PostgreSQL real, incluyendo registro, login, logout, rechazo de sesiones, acceso compartido y migración. Quedan fuera las pruebas de carga, despliegue público y concurrencia avanzada.
 
 ## Niveles de prueba
 

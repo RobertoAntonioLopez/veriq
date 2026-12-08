@@ -6,7 +6,7 @@ VeriQ permite definir qué comprobar, registrar el resultado de cada ejecución 
 
 [Abrir demo](https://veriq.roberto-antonio-lopez.workers.dev) · [Repositorio](https://github.com/RobertoAntonioLopez/veriq)
 
-La demo utiliza una base independiente con datos de ejemplo. Es un espacio compartido sin inicio de sesión; los cambios son visibles para otros visitantes.
+La demo publicada utiliza una base independiente con datos de ejemplo. La versión de esta rama requiere una cuenta para acceder al espacio compartido y una invitación para registrarse.
 
 Proyecto de portafolio orientado a desarrollo backend y aseguramiento de calidad, construido con **Node.js, Express, PostgreSQL y JavaScript vanilla**.
 
@@ -21,13 +21,14 @@ Proyecto de portafolio orientado a desarrollo backend y aseguramiento de calidad
 | Casos de prueba | Crear, consultar, editar y eliminar casos sin historial; definir pasos, precondiciones, resultado esperado y prioridad. |
 | Ejecuciones | Registrar Passed, Failed o Blocked, consultar el historial y filtrar por caso. |
 | Bugs | Documentar reproducción, resultado esperado y actual; gestionar estado, severidad y prioridad de forma independiente. |
+| Acceso | Registro por invitación, inicio y cierre de sesión, y protección de la API mediante JWT. |
 | Dashboard | Consultar seis métricas calculadas sobre los registros persistidos, incluyendo ceros cuando no hay datos. |
 
 La interfaz incluye formularios con validación, tablas paginadas, estados vacíos y mensajes de error que conservan los datos introducidos. Se adapta a escritorio y móvil.
 
 ## Evidencia de calidad
 
-La última ejecución registrada tiene **47 pruebas aprobadas, 0 fallidas y 0 omitidas**: 24 unitarias, 10 HTTP y 13 de integración con PostgreSQL real. [Consultar resultados y salida de la suite](docs/EXECUTION_RESULTS.md).
+La suite de esta rama cubre sesiones, acceso anónimo, migración y los flujos de QA con PostgreSQL real. [Consultar el informe histórico de la versión inicial](docs/EXECUTION_RESULTS.md).
 
 - **Integridad del historial:** PostgreSQL impide eliminar casos con ejecuciones; la API responde `409`.
 - **Pruebas aisladas:** cada prueba de BD crea y elimina su propio esquema en una base exclusiva de pruebas.
@@ -59,7 +60,7 @@ npm ci
 cp .env.example .env
 ```
 
-Configura `DATABASE_URL` y `TEST_DATABASE_URL` en `.env`. La base de desarrollo será `veriq` y la de pruebas `veriq_test`. Los siguientes ejemplos usan el rol local `veriq`; adapta host, puerto y usuario para que coincidan con tus URLs:
+Configura `DATABASE_URL`, `TEST_DATABASE_URL`, `JWT_SECRET` y `REGISTRATION_CODE` en `.env`. Genera el secreto y el código por separado con `openssl rand -hex 32`. Deja vacío el código para cerrar el registro. La base de desarrollo será `veriq` y la de pruebas `veriq_test`. Los siguientes ejemplos usan el rol local `veriq`; adapta host, puerto y usuario para que coincidan con tus URLs:
 
 ```sh
 createdb -h 127.0.0.1 -U veriq veriq
@@ -69,6 +70,8 @@ npm start
 ```
 
 Abre [VeriQ en localhost](http://127.0.0.1:3000). Este enlace funciona con el servidor local en ejecución; no es una demo alojada. No se necesita compilación del frontend. [Configuración detallada y solución de problemas](docs/SETUP.md).
+
+Para actualizar una base existente, aplica `database/migrations/001_create_users.sql` en vez de volver a ejecutar el esquema completo. Consulta el [contrato de autenticación](docs/API.md#autenticación).
 
 ## Despliegue
 
@@ -104,6 +107,6 @@ La base de pruebas debe terminar en `_test` y tener un nombre distinto del de de
 
 ## Alcance y mejoras siguientes
 
-El MVP está pensado para un único espacio de trabajo. No incluye autenticación, roles, adjuntos ni exportaciones. El despliegue de demostración en Cloudflare Workers requiere una base PostgreSQL alojada y exclusiva con datos ficticios. La inmutabilidad del historial se garantiza a través de la API; un administrador con acceso SQL puede modificar los registros.
+Todas las cuentas invitadas pueden consultar y modificar el mismo espacio. El MVP carece de permisos por registro, roles y recuperación de contraseñas. El despliegue de demostración en Cloudflare Workers requiere una base PostgreSQL alojada y exclusiva con datos ficticios. La inmutabilidad del historial se garantiza a través de la API; un administrador con acceso SQL puede modificar los registros.
 
-Las siguientes mejoras serían migraciones versionadas, autenticación para uso compartido, control de conflictos de edición y una suite de navegador repetible. La revisión visual actual no sustituye una auditoría completa de accesibilidad.
+Las siguientes mejoras serían permisos por rol, control de conflictos de edición y una suite de navegador repetible. La revisión visual actual no sustituye una auditoría completa de accesibilidad.
