@@ -31,7 +31,7 @@ export function createApp({ database = null, logger = console, serveStatic = tru
     }
   });
 
-  app.use('/api/auth', createAuthRouter(database, session, auth?.inviteCode));
+  app.use('/api/auth', createAuthRouter(database, session, auth));
 
   const protect = [session.requireConfig, session.requireUser, requireSameOriginWrite];
   app.use('/api/dashboard', protect, createDashboardRouter(database));

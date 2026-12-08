@@ -135,3 +135,16 @@ test('private routes fail closed when the signing secret is missing', async (t) 
   assert.equal((await fetch(`${url}/api/dashboard`)).status, 503);
   assert.equal((await fetch(`${url}/api/health`)).status, 200);
 });
+
+test('credential requests can be throttled before database access', async (t) => {
+  const url = await startApp(t, { async query() { assert.fail('Unexpected database query'); } }, {
+    ...auth, allowAttempt: async () => false,
+  });
+  for (const action of ['login', 'register']) {
+    const response = await fetch(`${url}/api/auth/${action}`, {
+      method: 'POST', headers: { 'X-VeriQ-Request': '1' },
+    });
+    assert.equal(response.status, 429);
+    assert.equal(response.headers.get('retry-after'), '60');
+  }
+});

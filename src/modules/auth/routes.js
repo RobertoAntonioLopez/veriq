@@ -19,12 +19,20 @@ function digest(value) {
   return createHash('sha256').update(value).digest();
 }
 
-export function createAuthRouter(database, session, inviteCode) {
+export function createAuthRouter(database, session, { inviteCode, allowAttempt } = {}) {
   const router = Router();
   const inviteDigest = /^[a-f0-9]{32,128}$/i.test(inviteCode ?? '') ? digest(inviteCode) : null;
   router.use(session.requireConfig, requireSameOriginWrite);
 
-  router.post('/register', requireDatabase(database), async (req, res) => {
+  async function limitAttempts(req, res, next) {
+    if (allowAttempt && !await allowAttempt(req)) {
+      res.set('Retry-After', '60');
+      throw new HttpError(429, 'AUTH_RATE_LIMITED', 'Demasiados intentos. Vuelve a intentarlo en un minuto.');
+    }
+    next();
+  }
+
+  router.post('/register', limitAttempts, requireDatabase(database), async (req, res) => {
     if (!inviteDigest) throw new HttpError(403, 'REGISTRATION_CLOSED', 'El registro está cerrado.');
     const invite = req.body?.inviteCode;
     if (typeof invite !== 'string' || invite.length > 128 || !timingSafeEqual(digest(invite), inviteDigest)) {
@@ -41,7 +49,7 @@ export function createAuthRouter(database, session, inviteCode) {
     res.status(201).json({ data: user });
   });
 
-  router.post('/login', requireDatabase(database), async (req, res) => {
+  router.post('/login', limitAttempts, requireDatabase(database), async (req, res) => {
     const { email, password } = readCredentials(req.body);
     const { rows: [user] } = await database.query(
       'SELECT id, email, password_hash FROM users WHERE email = $1', [email],
